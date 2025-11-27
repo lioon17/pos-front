@@ -1,62 +1,61 @@
 import { useEffect, useState } from "react";
 import {
-  ActivityIndicator,
   FlatList,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
+  ActivityIndicator,
 } from "react-native";
 
 export default function ProductList({ onAdd }) {
+  const [allProducts, setAllProducts] = useState([]); // store all products
+  const [results, setResults] = useState([]); // filtered products
   const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [results, setResults] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   // ============================
-  // 🔍 Run search when typing
+  // 📌 FETCH ALL PRODUCTS ONCE
   // ============================
   useEffect(() => {
-    if (!search.trim()) {
-      setResults([]); // ⛔ No products displayed
-      return;
-    }
+    loadProducts();
+  }, []);
 
-    const delayDebounce = setTimeout(() => {
-      searchProducts(search);
-    }, 500); // small delay to prevent spam requests
-
-    return () => clearTimeout(delayDebounce);
-  }, [search]);
-
-  // ============================
-  // 📡 Search products from backend
-  // ============================
-  const searchProducts = async (query) => {
-    setLoading(true);
-
+  const loadProducts = async () => {
     try {
-      const res = await fetch(
-        `https://pos-dala.vercel.app/api/products?search=${query}`
-      );
+      const res = await fetch("https://pos-dala.vercel.app/api/products");
       const data = await res.json();
 
       if (data.success) {
-        setResults(data.products || []);
-      } else {
-        setResults([]);
+        setAllProducts(data.products);
       }
-    } catch (err) {
-      console.log("❌ Product search error:", err);
-      setResults([]);
-    }
 
-    setLoading(false);
+      setLoading(false);
+    } catch (err) {
+      console.log("❌ Error loading products:", err);
+      setLoading(false);
+    }
   };
 
   // ============================
-  // 🎁 Render single product
+  // 🔍 FILTER PRODUCTS LOCALLY
+  // ============================
+  useEffect(() => {
+    if (!search.trim()) {
+      setResults([]); // show nothing when search is empty
+      return;
+    }
+
+    const filtered = allProducts.filter((p) =>
+      p.name.toLowerCase().includes(search.toLowerCase())
+    );
+
+    setResults(filtered);
+  }, [search]);
+
+  // ============================
+  // 🎁 RENDER ITEM
   // ============================
   const renderItem = ({ item }) => (
     <View style={styles.card}>
@@ -81,34 +80,29 @@ export default function ProductList({ onAdd }) {
 
   return (
     <View style={{ flex: 1 }}>
-      {/* Search input */}
+      {/* Search bar */}
       <TextInput
-        placeholder="Search product to add..."
+        placeholder="Search product..."
         placeholderTextColor="#666"
+        style={styles.search}
         value={search}
         onChangeText={setSearch}
-        style={styles.search}
       />
 
       {/* Loading spinner */}
       {loading && <ActivityIndicator size="large" color="#1e3a8a" />}
 
-      {/* No products until search */}
-      {!loading && results.length === 0 && search.length === 0 && (
-        <Text style={styles.infoText}>Search for products to begin</Text>
-      )}
-
-      {/* No matching found */}
+      {/* No results */}
       {!loading && results.length === 0 && search.length > 0 && (
-        <Text style={styles.infoText}>No products found</Text>
+        <Text style={styles.info}>No products found.</Text>
       )}
 
-      {/* Display search results */}
-      <FlatList
-        data={results}
-        keyExtractor={(item) => item._id}
-        renderItem={renderItem}
-      />
+      {!loading && results.length === 0 && search.length === 0 && (
+        <Text style={styles.info}>Search to find products…</Text>
+      )}
+
+      {/* Display filtered results */}
+      <FlatList data={results} keyExtractor={(item) => item._id} renderItem={renderItem} />
     </View>
   );
 }
@@ -123,14 +117,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#d1d5db",
   },
-
-  infoText: {
+  info: {
     textAlign: "center",
+    fontSize: 14,
     color: "#64748b",
     marginTop: 20,
-    fontSize: 14,
   },
-
   card: {
     backgroundColor: "#ffffff",
     padding: 14,
@@ -140,29 +132,23 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#e5e7eb",
   },
-
   name: {
-    fontWeight: "700",
     fontSize: 16,
+    fontWeight: "700",
   },
-
   price: {
-    marginTop: 6,
-    fontSize: 14,
+    marginTop: 5,
     color: "#334155",
   },
-
   addBtn: {
+    marginTop: 10,
     backgroundColor: "#1e3a8a",
     paddingVertical: 10,
     borderRadius: 8,
-    marginTop: 12,
     alignItems: "center",
   },
-
   addText: {
-    color: "#ffffff",
-    fontWeight: "700",
-    fontSize: 15,
+    color: "#fff",
+    fontWeight: "bold",
   },
 });
