@@ -11,42 +11,43 @@ import {
 import { connectToPrinter } from "../components/BluetoothPrinter";
 
 export default function ReceiptView({ transaction, onDone }) {
-  async function printReceipt() {
-    const encoder = new EscPosEncoder();
-    const result = encoder
-      .initialize()
-      .align("center")
-      .bold(true)
-      .line("FABRIKICK COLLECTIONS")
-      .bold(false)
-      .line("-------------------------")
-      .line(`Receipt: ${transaction.transactionId}`)
-      .line(new Date(transaction.timestamp).toLocaleString())
-      .line("")
-      .align("left")
-      .bold(true)
-      .line("Items")
-      .bold(false);
+ async function printReceipt(transaction, device) {
+  const encoder = new EscPosEncoder();
+  const result = encoder
+    .initialize()
+    .align("center")
+    .bold(true)
+    .line("FABRIKICK COLLECTIONS")
+    .bold(false)
+    .line("-------------------------")
+    .line(`Receipt: ${transaction.transactionId}`)
+    .line(new Date(transaction.timestamp).toLocaleString())
+    .line("")
+    .align("left")
+    .bold(true)
+    .line("Items")
+    .bold(false);
 
-    transaction.items.forEach((item) => {
-      result.line(`${item.name} x${item.quantity}  ${item.price * item.quantity}`);
-    });
+  transaction.items.forEach((item) => {
+    result.line(`${item.name} x${item.quantity}  ${item.price * item.quantity}`);
+  });
 
-    result
-      .line("-------------------------")
-      .bold(true)
-      .line(`TOTAL: KES ${transaction.amount}`)
-      .bold(false)
-      .line(`Payment: ${transaction.method}`)
-      .line("")
-      .align("center")
-      .line("Thank you for shopping!")
-      .newline()
-      .cut();
+  result
+    .line("-------------------------")
+    .bold(true)
+    .line(`TOTAL: KES ${transaction.amount}`)
+    .bold(false)
+    .line(`Payment: ${transaction.method}`)
+    .line("")
+    .align("center")
+    .line("Thank you for shopping!")
+    .newline()
+    .cut();
 
-    const data = result.encode();
-    await BluetoothSerial.write(Uint8Array.from(data));
-  }
+  const data = result.encode();
+  await writeToPrinter(device, data);
+}
+
 
   const subtotal = transaction.amount / 1.16;
   const tax = transaction.amount - subtotal;
@@ -150,7 +151,8 @@ export default function ReceiptView({ transaction, onDone }) {
       </View>
 
       <View style={styles.buttonRow}>
-        <TouchableOpacity style={styles.printBtn} onPress={printReceipt}>
+        <TouchableOpacity style={styles.printBtn} onPress={handlePrint}>
+        
           <Text style={styles.printText}>Print Sale</Text>
         </TouchableOpacity>
 

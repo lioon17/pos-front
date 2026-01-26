@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import {
-    FlatList,
-    Modal,
-    ScrollView,
-    StatusBar,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  FlatList,
+  Modal,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import POSHeader from "../components/POSHeader";
 
@@ -21,7 +21,9 @@ export default function DailySalesScreen() {
   useEffect(() => {
     const loadSales = async () => {
       try {
-        const response = await fetch("https://pos-dala.vercel.app/api/sales/today");
+        const response = await fetch(
+          "https://pos-dala-wfap.vercel.app/api/sales/today",
+        );
         const data = await response.json();
 
         console.log("📌 Daily Sales API:", data);
@@ -81,9 +83,7 @@ export default function DailySalesScreen() {
 
         <View style={styles.card}>
           <Text style={styles.cardLabel}>Total Revenue</Text>
-          <Text style={styles.cardNumber}>
-            KES {totals.amount.toFixed(2)}
-          </Text>
+          <Text style={styles.cardNumber}>KES {totals.amount.toFixed(2)}</Text>
           <Text style={styles.cardFooter}>today's total</Text>
         </View>
       </View>
@@ -118,9 +118,7 @@ export default function DailySalesScreen() {
             </View>
 
             <View style={{ alignItems: "flex-end" }}>
-              <Text style={styles.saleAmount}>
-                KES {item.total.toFixed(2)}
-              </Text>
+              <Text style={styles.saleAmount}>KES {item.total.toFixed(2)}</Text>
               <Text style={styles.paymentMethod}>
                 {item.method.toUpperCase()}
               </Text>
@@ -162,9 +160,7 @@ export default function DailySalesScreen() {
                   <View style={styles.itemRow} key={idx}>
                     <View>
                       <Text style={styles.itemName}>{item.name}</Text>
-                      <Text style={styles.itemQty}>
-                        Qty: {item.quantity}
-                      </Text>
+                      <Text style={styles.itemQty}>Qty: {item.quantity}</Text>
                     </View>
                     <Text style={styles.itemTotal}>
                       KES {(item.quantity * item.price).toFixed(2)}
@@ -203,7 +199,6 @@ export default function DailySalesScreen() {
 }
 
 // (same styles as your original file)
-
 
 const styles = StyleSheet.create({
   container: {
@@ -318,7 +313,12 @@ const styles = StyleSheet.create({
   receiptLabel: { color: "#6b7280", fontSize: 12 },
   receiptValue: { fontWeight: "700", fontSize: 16, color: "#111827" },
 
-  itemsBlock: { borderTopWidth: 1, borderBottomWidth: 1, borderColor: "#e5e7eb", paddingVertical: 10 },
+  itemsBlock: {
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: "#e5e7eb",
+    paddingVertical: 10,
+  },
 
   itemRow: {
     flexDirection: "row",
@@ -332,7 +332,12 @@ const styles = StyleSheet.create({
 
   totalsBlock: { marginTop: 20 },
   totalRow: { fontSize: 14, color: "#475569" },
-  grandTotal: { fontSize: 18, fontWeight: "700", color: "#2563eb", marginTop: 10 },
+  grandTotal: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#2563eb",
+    marginTop: 10,
+  },
 
   paymentMethodFooter: {
     textAlign: "center",

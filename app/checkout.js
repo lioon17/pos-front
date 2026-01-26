@@ -1,10 +1,10 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import {
-  Platform,
-  ScrollView,
-  StatusBar,
-  StyleSheet
+    Platform,
+    ScrollView,
+    StatusBar,
+    StyleSheet,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -14,7 +14,13 @@ import ReceiptView from "../components/ReceiptView";
 
 export default function Checkout() {
   const { cart } = useLocalSearchParams();
-  const parsedCart = JSON.parse(cart || "[]");
+  let parsedCart = [];
+
+  try {
+    parsedCart = JSON.parse(cart || "[]");
+  } catch (e) {
+    console.warn("⚠️ Failed to parse cart:", e);
+  }
 
   const [completedTransaction, setCompletedTransaction] = useState(null);
 
@@ -34,7 +40,7 @@ export default function Checkout() {
         barStyle="light-content"
       />
 
-      {/* Header always visible */}
+      {/* Header */}
       <POSHeader />
 
       {/* Main content */}
@@ -50,20 +56,21 @@ export default function Checkout() {
             onCancel={handleDone}
           />
         ) : (
-          <ReceiptView transaction={completedTransaction} onDone={handleDone} />
+          <ReceiptView
+            transaction={completedTransaction}
+            onDone={handleDone}
+          />
         )}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#f8f8f8",
   },
-
   scrollArea: {
     flex: 1,
     marginTop:
@@ -71,7 +78,6 @@ const styles = StyleSheet.create({
         ? (StatusBar.currentHeight || 40) + 70
         : 120,
   },
-
   scrollContent: {
     paddingBottom: 60,
     paddingHorizontal: 16,

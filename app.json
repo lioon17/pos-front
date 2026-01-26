@@ -12,26 +12,25 @@
       "supportsTablet": true
     },
     "android": {
+      "compileSdkVersion": 33,
+      "targetSdkVersion": 33,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "permissions": [
-        "android.permission.CAMERA",     
+        "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO",
-
-         "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH",
         "android.permission.BLUETOOTH_ADMIN",
         "android.permission.BLUETOOTH_CONNECT",
         "android.permission.BLUETOOTH_SCAN"
       ],
       "package": "com.mufasa17.posscanner"
-      
     },
     "web": {
       "output": "static",
@@ -58,7 +57,8 @@
           "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone",
           "recordAudioAndroid": true
         }
-      ]
+      ],
+      "react-native-ble-plx"
     ],
     "experiments": {
       "typedRoutes": true,
@@ -67,7 +67,7 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "e02ff4cf-29f3-475b-91fb-9db20181e97e"
+        "projectId": "a8888b1a-4128-4d02-8f35-5d646752da4a"
       }
     },
     "runtimeVersion": {
@@ -75,12 +75,7 @@
     },
     "updates": {
       "url": "https://u.expo.dev/e02ff4cf-29f3-475b-91fb-9db20181e97e"
-    }
+    },
+    "owner": "stunna17"
   }
-
-  
 }
-
- 
-  
-

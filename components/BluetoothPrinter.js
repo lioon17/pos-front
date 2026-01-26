@@ -1,71 +1,91 @@
-import EscPosEncoder from "esc-pos-encoder";
-import BluetoothSerial from "react-native-bluetooth-serial-next";
+// BluetoothPrinter.js
+import { useEffect, useState } from 'react';
+import { FlatList, Text, View } from 'react-native';
+import { BleManager } from 'react-native-ble-plx';
 
-export async function connectToPrinter(printerName = "MTP-II") {
-  try {
-    // Ensure Bluetooth is enabled
-    const isEnabled = await BluetoothSerial.isEnabled();
-    if (!isEnabled) {
-      await BluetoothSerial.enable();
-    }
+const manager = new BleManager();
 
-    // List already paired devices
-    const devices = await BluetoothSerial.list();
+export default function BluetoothPrinter() {
+  const [devices, setDevices] = useState([]);
 
-    // Try to find the printer
-    const device = devices.find((d) => d.name === printerName);
+  useEffect(() => {
+    const subscription = manager.onStateChange((state) => {
+      if (state === 'PoweredOn') {
+        scanForDevices();
+        subscription.remove();
+      }
+    }, true);
+  }, []);
 
-    if (!device) throw new Error("Printer not found: " + printerName);
+  const scanForDevices = () => {
+    manager.startDeviceScan(null, null, (error, device) => {
+      if (error) {
+        console.log('Scan error:', error);
+        return;
+      }
 
-    // Connect to the printer
-    const connected = await BluetoothSerial.connect(device.id);
-    if (!connected) throw new Error("Failed to connect to printer");
-
-    return device;
-  } catch (err) {
-    console.error("Bluetooth printer connection error:", err);
-    throw err;
-  }
-}
-
-export async function printReceipt(transaction, device) {
-  try {
-    const encoder = new EscPosEncoder();
-    const result = encoder
-      .initialize()
-      .align("center")
-      .bold(true)
-      .line("FABRIKICK COLLECTIONS")
-      .bold(false)
-      .line("-----------------------------")
-      .line(`Receipt: ${transaction.transactionId}`)
-      .line(new Date(transaction.timestamp).toLocaleString())
-      .line("")
-      .align("left")
-      .bold(true)
-      .line("Items:")
-      .bold(false);
-
-    transaction.items.forEach((item) => {
-      result.line(`${item.name} x${item.qty} - KES ${item.qty * item.price}`);
+      if (device?.name && !devices.find((d) => d.id === device.id)) {
+        setDevices((prev) => [...prev, device]);
+      }
     });
 
-    result
-      .line("-----------------------------")
-      .bold(true)
-      .line(`TOTAL: KES ${transaction.total}`)
-      .bold(false)
-      .line(`Method: ${transaction.method}`)
-      .line("")
-      .align("center")
-      .line("Thank you for shopping!")
-      .newline()
-      .cut();
+    // Stop scan after 10 seconds
+    setTimeout(() => {
+      manager.stopDeviceScan();
+    }, 10000);
+  };
 
-    const data = result.encode();
+  return (
+    <View style={{ padding: 20 }}>
+      <Text style={{ fontWeight: 'bold', fontSize: 18 }}>Discovered BLE Devices:</Text>
+      <FlatList
+        data={devices}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <Text style={{ padding: 10 }}>{item.name} ({item.id})</Text>
+        )}
+      />
+    </View>
+  );
+}
+export async function connectToPrinter(targetName) {
+  return new Promise((resolve, reject) => {
+    manager.startDeviceScan(null, null, async (error, device) => {
+      if (error) {
+        manager.stopDeviceScan();
+        return reject(error);
+      }
 
-    await BluetoothSerial.write(Uint8Array.from(data));
-  } catch (err) {
-    console.error("Error printing receipt:", err);
-  }
+      if (device?.name === targetName) {
+        manager.stopDeviceScan();
+        try {
+          const connectedDevice = await device.connect();
+          await connectedDevice.discoverAllServicesAndCharacteristics();
+          resolve(connectedDevice);
+        } catch (err) {
+          reject(err);
+        }
+      }
+    });
+
+    // Timeout after 10s
+    setTimeout(() => {
+      manager.stopDeviceScan();
+      reject(new Error("Printer not found"));
+    }, 10000);
+  });
+}
+
+// Send data to printer
+export async function writeToPrinter(device, data) {
+  const serviceUUID = "0000ffe0-0000-1000-8000-00805f9b34fb"; // Example UUID (common for printers)
+  const characteristicUUID = "0000ffe1-0000-1000-8000-00805f9b34fb";
+
+  const base64Data = Buffer.from(data).toString('base64');
+
+  await device.writeCharacteristicWithResponseForService(
+    serviceUUID,
+    characteristicUUID,
+    base64Data
+  );
 }

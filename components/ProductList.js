@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import {
+  ActivityIndicator,
   FlatList,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
-  ActivityIndicator,
 } from "react-native";
 
 export default function ProductList({ onAdd }) {
@@ -24,7 +24,7 @@ export default function ProductList({ onAdd }) {
 
   const loadProducts = async () => {
     try {
-      const res = await fetch("https://pos-dala.vercel.app/api/products");
+      const res = await fetch("https://pos-dala-wfap.vercel.app/api/products");
       const data = await res.json();
 
       if (data.success) {
@@ -48,7 +48,7 @@ export default function ProductList({ onAdd }) {
     }
 
     const filtered = allProducts.filter((p) =>
-      p.name.toLowerCase().includes(search.toLowerCase())
+      p.name.toLowerCase().includes(search.toLowerCase()),
     );
 
     setResults(filtered);
@@ -102,7 +102,11 @@ export default function ProductList({ onAdd }) {
       )}
 
       {/* Display filtered results */}
-      <FlatList data={results} keyExtractor={(item) => item._id} renderItem={renderItem} />
+      <FlatList
+        data={results}
+        keyExtractor={(item) => item._id}
+        renderItem={renderItem}
+      />
     </View>
   );
 }

@@ -22,7 +22,7 @@ export default function CheckoutFlow({ cart, onComplete }) {
   // 💰 Amount calc (rounded for STK)
   const subtotal = cart.reduce(
     (sum, item) => sum + item.price * item.quantity,
-    0
+    0,
   );
   const tax = subtotal * 0.16;
   const total = Math.round(subtotal + tax);
@@ -38,7 +38,7 @@ export default function CheckoutFlow({ cart, onComplete }) {
       setStep("processing");
 
       const response = await fetch(
-        "https://pos-dala.vercel.app/api/mpesa/stk",
+        "https://pos-dala-wfap.vercel.app/api/mpesa/stk",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -47,7 +47,7 @@ export default function CheckoutFlow({ cart, onComplete }) {
             amount: total,
             items: cart,
           }),
-        }
+        },
       );
 
       const data = await response.json();
@@ -60,7 +60,7 @@ export default function CheckoutFlow({ cart, onComplete }) {
       } else {
         Alert.alert(
           "STK Error",
-          data.errorMessage || "Failed to initiate STK push"
+          data.errorMessage || "Failed to initiate STK push",
         );
         setStep("mpesa");
       }
@@ -82,14 +82,14 @@ export default function CheckoutFlow({ cart, onComplete }) {
       setVerifying(true);
 
       const response = await fetch(
-        "https://pos-dala.vercel.app/api/mpesa/verify",
+        "https://pos-dala-wfap.vercel.app/api/mpesa/verify",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             mpesaReceipt: mpesaCode, // ONLY field backend needs
           }),
-        }
+        },
       );
 
       const data = await response.json();
@@ -119,65 +119,65 @@ export default function CheckoutFlow({ cart, onComplete }) {
   };
 
   // 💵 CASH PAYMENT HANDLER
-const handleCashPayment = async () => {
-  const cash = Number(cashGiven);
+  const handleCashPayment = async () => {
+    const cash = Number(cashGiven);
 
-  if (!cashGiven || isNaN(cash)) {
-    Alert.alert("Error", "Please enter the cash amount received.");
-    return;
-  }
-
-  if (cash < total) {
-    Alert.alert("Insufficient Cash", `Total due: KES ${total}`);
-    return;
-  }
-
-  const change = cash - total;
-
-  try {
-    const response = await fetch("https://pos-dala.vercel.app/api/transactions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        transactionId: "CASH-" + Date.now(),
-        method: "cash",
-        total: total,
-        items: cart.map(item => ({
-          name: item.name,
-          qty: item.quantity,
-        }))
-      }),
-    });
-
-    const data = await response.json();
-    console.log("🟢 Cash Transaction Saved:", data);
-
-    if (!data.success) {
-      Alert.alert("Error", "Failed to save transaction.");
+    if (!cashGiven || isNaN(cash)) {
+      Alert.alert("Error", "Please enter the cash amount received.");
       return;
     }
 
-    onComplete({
-      id: data.id,
-      method: "cash",
-      amount: total,
-      cashGiven: cash,
-      change,
-      items: cart,
-      timestamp: new Date().toISOString(),
-    });
+    if (cash < total) {
+      Alert.alert("Insufficient Cash", `Total due: KES ${total}`);
+      return;
+    }
 
-  } catch (err) {
-    console.log("❌ Cash Payment Error:", err);
-    Alert.alert("Error", "Could not save transaction.");
-  }
-};
+    const change = cash - total;
 
+    try {
+      const response = await fetch(
+        "https://pos-dala-wfap.vercel.app/api/transactions",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            transactionId: "CASH-" + Date.now(),
+            method: "cash",
+            total: total,
+            items: cart.map((item) => ({
+              name: item.name,
+              qty: item.quantity,
+            })),
+          }),
+        },
+      );
+
+      const data = await response.json();
+      console.log("🟢 Cash Transaction Saved:", data);
+
+      if (!data.success) {
+        Alert.alert("Error", "Failed to save transaction.");
+        return;
+      }
+
+      onComplete({
+        id: data.id,
+        method: "cash",
+        amount: total,
+        cashGiven: cash,
+        change,
+        items: cart,
+        timestamp: new Date().toISOString(),
+      });
+    } catch (err) {
+      console.log("❌ Cash Payment Error:", err);
+      Alert.alert("Error", "Could not save transaction.");
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
       <View>
-
         {/* ───────────── PAYMENT METHOD ───────────── */}
         {step === "payment-method" && (
           <View>
@@ -224,7 +224,10 @@ const handleCashPayment = async () => {
                 <Text style={styles.btnText}>Back</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity style={styles.btnPrimary} onPress={handleCashPayment}>
+              <TouchableOpacity
+                style={styles.btnPrimary}
+                onPress={handleCashPayment}
+              >
                 <Text style={styles.btnText}>Complete Sale</Text>
               </TouchableOpacity>
             </View>
