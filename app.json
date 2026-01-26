@@ -1,7 +1,8 @@
 {
   "expo": {
     "name": "pos-scanner",
-    "slug": "pos-scanner",
+    "slug": "pos-scanner-th21738",
+    "owner": "th21738",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -14,14 +15,11 @@
     "android": {
       "compileSdkVersion": 33,
       "targetSdkVersion": 33,
+      "package": "com.mufasa17.posscanner",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#E6F4FE"
       },
-      "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO",
@@ -29,8 +27,7 @@
         "android.permission.BLUETOOTH_ADMIN",
         "android.permission.BLUETOOTH_CONNECT",
         "android.permission.BLUETOOTH_SCAN"
-      ],
-      "package": "com.mufasa17.posscanner"
+      ]
     },
     "web": {
       "output": "static",
@@ -42,12 +39,8 @@
         "expo-splash-screen",
         {
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff",
-          "dark": {
-            "backgroundColor": "#000000"
-          }
+          "backgroundColor": "#ffffff"
         }
       ],
       [
@@ -64,18 +57,14 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "extra": {
-      "router": {},
-      "eas": {
-        "projectId": "a8888b1a-4128-4d02-8f35-5d646752da4a"
-      }
-    },
     "runtimeVersion": {
       "policy": "appVersion"
     },
-    "updates": {
-      "url": "https://u.expo.dev/e02ff4cf-29f3-475b-91fb-9db20181e97e"
-    },
-    "owner": "stunna17"
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "bb57fbb7-b157-43d3-b797-656a2f77c282"
+      }
+    }
   }
 }
